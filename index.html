@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TA Neonatal">
+<title>TA en Recién Nacidos</title>
+<style>
+:root{
+  --azul:#1565C0;--azul-claro:#E3F0FF;--azul-medio:#90CAF9;
+  --verde:#2E7D32;--verde-claro:#E8F5E9;
+  --ambar:#E65100;--ambar-claro:#FFF3E0;
+  --gris-fondo:#F5F7FA;--gris-borde:#DDE3ED;
+  --texto:#1A1D23;--texto-sec:#5A6270;--blanco:#FFFFFF;
+  --radio:12px;--radio-sm:8px;
+  --sombra:0 2px 8px rgba(0,0,0,0.08);--sombra-md:0 4px 16px rgba(0,0,0,0.12);
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;background:var(--gris-fondo);color:var(--texto);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+
+/* HEADER */
+.app-header{position:sticky;top:0;z-index:100;background:var(--azul);padding:calc(var(--safe-top) + 12px) calc(var(--safe-r) + 16px) 0 calc(var(--safe-l) + 16px);box-shadow:var(--sombra-md)}
+.header-top{display:flex;align-items:center;gap:12px;padding-bottom:0}
+.header-icon{width:40px;height:40px;background:rgba(255,255,255,0.18);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.header-icon svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.header-text h1{font-size:17px;font-weight:600;color:#fff;line-height:1.2}
+.header-text p{font-size:12px;color:rgba(255,255,255,0.75);margin-top:1px}
+
+/* TAB NAV */
+.tab-nav{display:flex;margin-top:10px;border-top:1px solid rgba(255,255,255,0.15)}
+.tab-btn{flex:1;height:42px;background:transparent;border:none;color:rgba(255,255,255,0.65);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;border-bottom:3px solid transparent;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.tab-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab-btn.activo{color:#fff;border-bottom-color:#fff;font-weight:600}
+
+/* CONTENIDO */
+.contenido{padding:14px calc(var(--safe-r) + 14px) calc(var(--safe-bot) + 24px) calc(var(--safe-l) + 14px);max-width:720px;margin:0 auto}
+.tab-pane{display:none}.tab-pane.activo{display:block}
+
+/* CARD */
+.card{background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);margin-bottom:14px;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--gris-borde)}
+.card-head-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-head-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card-head h2{font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--texto-sec)}
+.card-body{padding:14px}
+
+/* FORM */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.campo label{display:block;font-size:11px;font-weight:600;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.campo input,.campo select{width:100%;height:40px;padding:0 12px;border:1.5px solid var(--gris-borde);border-radius:var(--radio-sm);background:var(--gris-fondo);color:var(--texto);font-size:14px;font-family:inherit;appearance:none;-webkit-appearance:none;outline:none;transition:border-color .2s,background .2s}
+.campo input:focus,.campo select:focus{border-color:var(--azul);background:#fff}
+.campo select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235A6270' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+
+/* SDG */
+.sdg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px}
+.sdg-btn{height:40px;border:1.5px solid var(--gris-borde);border-radius:var(--radio-sm);background:var(--gris-fondo);color:var(--texto-sec);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .18s}
+.sdg-btn:active{transform:scale(0.95)}
+.sdg-btn.activo{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(21,101,192,.3)}
+
+/* DVEU CHIPS */
+.dveu-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+.dveu-scroll::-webkit-scrollbar{display:none}
+.dveu-chips{display:flex;gap:7px;min-width:max-content}
+.dveu-chip{height:34px;padding:0 14px;border:1.5px solid var(--gris-borde);border-radius:20px;background:var(--gris-fondo);color:var(--texto-sec);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .18s;white-space:nowrap}
+.dveu-chip:active{transform:scale(0.95)}
+.dveu-chip.activo{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
+
+/* RESULTADO CONSULT */
+.ta-info-bar{background:var(--azul-claro);border-left:4px solid var(--azul);border-radius:0 var(--radio-sm) var(--radio-sm) 0;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--azul);font-weight:500}
+.ta-leyenda{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.ley-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--texto-sec)}
+.ley-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.p-header{display:grid;grid-template-columns:60px 1fr 1fr 1fr;gap:6px;margin-bottom:4px;padding:0 2px}
+.p-header span{font-size:11px;font-weight:700;text-align:center;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.04em}
+.dveu-bloque{background:var(--blanco);border:1.5px solid var(--gris-borde);border-radius:var(--radio);margin-bottom:10px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.dveu-bloque.destacado{border-color:var(--azul);box-shadow:0 0 0 3px rgba(21,101,192,.12)}
+.dveu-bloque-head{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--gris-fondo);border-bottom:1px solid var(--gris-borde)}
+.dveu-bloque-head strong{font-size:13px;font-weight:600;color:var(--texto)}
+.badge-sel{font-size:10px;font-weight:700;background:var(--azul);color:#fff;border-radius:20px;padding:2px 9px;letter-spacing:.04em;text-transform:uppercase}
+.ta-fila{display:grid;grid-template-columns:60px 1fr 1fr 1fr;gap:6px;padding:6px 10px;border-bottom:1px solid var(--gris-borde)}
+.ta-fila:last-child{border-bottom:none}
+.ta-etiq{display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.04em;padding:6px 0}
+.ta-etiq.sys{background:var(--azul-claro);color:var(--azul)}
+.ta-etiq.dia{background:var(--verde-claro);color:var(--verde)}
+.ta-etiq.map{background:var(--ambar-claro);color:var(--ambar)}
+.ta-val{display:flex;align-items:center;justify-content:center;background:var(--gris-fondo);border-radius:6px;font-size:14px;font-weight:400;color:var(--texto);padding:6px 0}
+.ta-val.p50{font-weight:700;font-size:15px}
+.ta-val.p5{opacity:.7}.ta-val.p95{opacity:.7}
+
+/* PLACEHOLDER */
+.placeholder{text-align:center;padding:32px 16px;color:var(--texto-sec)}
+.placeholder svg{width:48px;height:48px;fill:none;stroke:var(--gris-borde);stroke-width:1.5;margin-bottom:12px}
+.placeholder p{font-size:14px}
+
+/* PESTAÑA IMPRIMIR */
+.print-header-card{background:linear-gradient(135deg,#1565C0 0%,#1976D2 100%);border-radius:var(--radio);padding:18px;margin-bottom:14px;color:#fff}
+.print-header-card h3{font-size:16px;font-weight:600;margin-bottom:4px}
+.print-header-card p{font-size:13px;opacity:.8}
+.print-aviso{background:#FFF8E1;border:1px solid #FFD54F;border-radius:var(--radio-sm);padding:10px 14px;font-size:13px;color:#5D4037;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px}
+.print-aviso svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;fill:none;stroke:#F57C00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-imprimir{width:100%;height:50px;background:var(--azul);color:#fff;border:none;border-radius:var(--radio-sm);font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s;margin-bottom:14px}
+.btn-imprimir:active{background:#0D47A1}
+.btn-imprimir svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.preview-label{font-size:12px;font-weight:600;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+
+/* PREVIEW TABLA IMPRESIÓN */
+.preview-wrap{background:#d0d0d0;border-radius:var(--radio);padding:14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.preview-page{background:#fff;width:100%;max-width:700px;margin:0 auto;padding:18px 18px 14px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:9px;line-height:1.35;border-radius:3px;box-shadow:0 3px 12px rgba(0,0,0,0.18)}
+
+/* ── estilos compartidos preview + print ── */
+.pt-titulo{font-size:13px;font-weight:700;color:#1565C0;text-align:center;margin-bottom:1px;letter-spacing:.01em}
+.pt-subtitulo{font-size:8px;color:#777;text-align:center;margin-bottom:8px;letter-spacing:.02em}
+.pt-pac{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:0;background:#E8F0FB;border:1px solid #BBDEFB;border-radius:4px;margin-bottom:9px;overflow:hidden}
+.pt-pac-campo{padding:5px 8px;border-right:1px solid #BBDEFB}
+.pt-pac-campo:last-child{border-right:none}
+.pt-pac-campo span{display:block;font-size:6.5px;color:#5A6270;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;font-weight:600}
+.pt-pac-campo strong{font-size:9px;color:#1A1D23;font-weight:700}
+.pt-sec-label{font-size:8px;font-weight:700;color:#fff;background:#1565C0;padding:4px 8px;margin-bottom:0;letter-spacing:.04em;text-transform:uppercase;border-radius:3px 3px 0 0;margin-top:7px}
+.pt-tabla{width:100%;border-collapse:collapse;table-layout:fixed}
+.pt-tabla th{background:#1565C0;color:#fff;padding:4px 3px;text-align:center;font-size:7px;font-weight:700;letter-spacing:.04em;border:0.5px solid rgba(255,255,255,0.2)}
+.pt-tabla th.col-lbl{background:#0D3D8A;text-align:left;padding-left:7px;width:52px}
+.pt-tabla th.col-periodo{background:#1565C0;font-size:7.5px;font-weight:700;border-right:1.5px solid rgba(255,255,255,0.4)}
+.pt-tabla th.col-p{font-size:6.5px;width:28px;border:0.5px solid rgba(255,255,255,0.15)}
+/* grid lines */
+.pt-tabla td{padding:4px 3px;text-align:center;border:0.5px solid #D8E4F0;font-size:9px;font-weight:500}
+.pt-tabla td.col-lbl{font-weight:700;font-size:7.5px;text-align:left;padding-left:7px;border-right:1.5px solid #A8C4E0;background:#F0F5FB;color:#1A3A6A}
+.pt-tabla td.grupo-sep{border-right:2px solid #6B9FCE}
+/* franjas alternas por período: 3 columnas cada una */
+.pt-tabla td.bg-a{background:#FAFCFF}
+.pt-tabla td.bg-b{background:#F0F6FF}
+/* colores de fila por parámetro */
+.pt-tabla tr.row-tas td.val{color:#1565C0;font-weight:700}
+.pt-tabla tr.row-tad td.val{color:#256029;font-weight:700}
+.pt-tabla tr.row-tam td.val{color:#B84800;font-weight:700}
+/* P50 destacado */
+.pt-tabla td.p50{font-weight:800;font-size:10px}
+/* separador entre bloques */
+.pt-tabla tr.sep-bloque td{height:3px;padding:0;border:none;background:#D0E4F8;border-top:1px solid #A8C4E0;border-bottom:1px solid #A8C4E0}
+.pt-leyenda{display:flex;gap:14px;justify-content:center;margin-top:6px;margin-bottom:3px;flex-wrap:wrap}
+.pt-leyenda span{display:flex;align-items:center;gap:4px;font-size:7px;color:#555}
+.pt-leyenda .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pt-footer{margin-top:4px;font-size:6.5px;color:#aaa;text-align:center;border-top:0.5px solid #eee;padding-top:4px}
+
+/* SIN SDG */
+.sin-sdg{text-align:center;padding:28px 16px;color:var(--texto-sec);background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra)}
+.sin-sdg svg{width:40px;height:40px;fill:none;stroke:var(--gris-borde);stroke-width:1.5;margin-bottom:10px}
+.sin-sdg p{font-size:13px}
+
+/* ═══════════════════════════════════════════
+   ESTILOS DE IMPRESIÓN
+═══════════════════════════════════════════ */
+@media print{
+  @page{size:letter landscape;margin:1cm 1.1cm}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff!important;margin:0;padding:0}
+  .app-header,.contenido>.card,.contenido>.tab-pane#tab-consulta,.btn-imprimir,.print-header-card,.print-aviso,.preview-label,.preview-wrap,.tab-nav{display:none!important}
+  .contenido{padding:0!important;max-width:100%!important}
+  .tab-pane#tab-imprimir{display:block!important}
+  #zona-impresion{display:block!important}
+  .print-page{display:block;width:100%;font-family:'Helvetica Neue',Arial,sans-serif;font-size:8pt;line-height:1.3;color:#000}
+  /* reutiliza clases pt- definidas arriba */
+  .pt-titulo{font-size:13pt!important;font-weight:700!important;color:#1565C0!important;text-align:center;margin-bottom:1px}
+  .pt-subtitulo{font-size:7.5pt!important;color:#666!important;text-align:center;margin-bottom:7px}
+  .pt-pac{display:grid!important;grid-template-columns:2fr 1fr 1fr 1fr!important;background:#E8F0FB!important;border:1px solid #BBDEFB!important;border-radius:3px;margin-bottom:8px;overflow:hidden}
+  .pt-pac-campo{padding:5px 8px;border-right:1px solid #BBDEFB}
+  .pt-pac-campo:last-child{border-right:none}
+  .pt-pac-campo span{display:block;font-size:6pt!important;color:#5A6270!important;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px;font-weight:600}
+  .pt-pac-campo strong{font-size:8.5pt!important;color:#1A1D23!important;font-weight:700}
+  .pt-sec-label{font-size:7.5pt!important;font-weight:700!important;color:#fff!important;background:#1565C0!important;padding:3px 7px;margin-top:6px;letter-spacing:.04em;text-transform:uppercase;border-radius:3px 3px 0 0}
+  .pt-tabla{width:100%!important;border-collapse:collapse!important;table-layout:fixed!important}
+  .pt-tabla th{background:#1565C0!important;color:#fff!important;padding:4px 2px;text-align:center;font-size:6.5pt!important;font-weight:700;letter-spacing:.03em;border:0.5pt solid rgba(255,255,255,0.2)!important}
+  .pt-tabla th.col-lbl{background:#0D3D8A!important;text-align:left;padding-left:6px;width:50pt!important}
+  .pt-tabla th.col-periodo{background:#1565C0!important;font-size:7pt!important;font-weight:700;border-right:1.5pt solid rgba(255,255,255,0.45)!important}
+  .pt-tabla th.col-p{font-size:6pt!important;width:26pt!important;border:0.4pt solid rgba(255,255,255,0.15)!important}
+  .pt-tabla td{padding:4.5pt 2pt;text-align:center;border:0.4pt solid #C8D8EE!important;font-size:9pt!important;font-weight:500}
+  .pt-tabla td.col-lbl{font-weight:700;font-size:7pt!important;text-align:left;padding-left:6px;border-right:1.5pt solid #8AAFD4!important;background:#EEF4FB!important;color:#1A3A6A!important}
+  .pt-tabla td.grupo-sep{border-right:2pt solid #5B90C8!important}
+  .pt-tabla td.bg-a{background:#FAFCFF!important}
+  .pt-tabla td.bg-b{background:#EFF5FF!important}
+  .pt-tabla tr.row-tas td.val{color:#1055A8!important;font-weight:700}
+  .pt-tabla tr.row-tad td.val{color:#1E5524!important;font-weight:700}
+  .pt-tabla tr.row-tam td.val{color:#A03A00!important;font-weight:700}
+  .pt-tabla td.p50{font-weight:800!important;font-size:10pt!important}
+  .pt-tabla tr.sep-bloque td{height:4pt;padding:0;border-top:1pt solid #8AAFD4!important;border-bottom:1pt solid #8AAFD4!important;background:#D0E4F8!important;border-left:none!important;border-right:none!important}
+  .pt-leyenda{display:flex!important;gap:14px;justify-content:center;margin-top:5px;margin-bottom:2px;flex-wrap:wrap}
+  .pt-leyenda span{display:flex;align-items:center;gap:4px;font-size:6.5pt!important;color:#555!important}
+  .pt-leyenda .dot{width:7px;height:7px;border-radius:50%}
+  .pt-footer{margin-top:4px;font-size:6pt!important;color:#aaa!important;text-align:center;border-top:0.4pt solid #ddd;padding-top:3px}
+}
+
+/* Zona impresion hidden en pantalla (se muestra sólo al imprimir) */
+#zona-impresion{display:none}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div style="display:flex;align-items:center;gap:12px;flex:1" class="header-top">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    </div>
+    <div class="header-text">
+      <h1>TA en Recién Nacidos</h1>
+      <p>Valores normativos por SDG · 24–42 semanas</p>
+      <p style="font-size:10px;color:rgba(255,255,255,0.65);margin-top:1px;letter-spacing:.01em">Dr. Miguel Ángel Morales Meza &nbsp;·&nbsp; Pediatría &nbsp;·&nbsp; Instructor RNeO</p>
+    </div>
+  </div>
+  <nav class="tab-nav">
+    <button class="tab-btn activo" onclick="cambiarTab('consulta',this)">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Consulta
+    </button>
+    <button class="tab-btn" onclick="cambiarTab('imprimir',this)">
+      <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Imprimir
+    </button>
+  </nav>
+</header>
+
+<div class="contenido">
+
+  <!-- ══════ PESTAÑA CONSULTA ══════ -->
+  <div class="tab-pane activo" id="tab-consulta">
+
+    <!-- Datos paciente -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#E3F0FF;color:#1565C0">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <h2>Datos del Paciente</h2>
+      </div>
+      <div class="card-body">
+        <div style="margin-bottom:10px">
+          <div class="campo">
+            <label>Nombre completo</label>
+            <input type="text" id="nombre" placeholder="Apellidos Nombre(s)" autocomplete="off" autocorrect="off" spellcheck="false" oninput="syncPaciente()">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="campo">
+            <label>Sexo</label>
+            <select id="sexo" onchange="syncPaciente()">
+              <option value="">— Seleccionar —</option>
+              <option>Masculino</option>
+              <option>Femenino</option>
+              <option>Indeterminado</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Fecha de nacimiento</label>
+            <input type="date" id="fdn" onchange="syncPaciente()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selector SDG -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#E8F5E9;color:#2E7D32">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h2>Edad Gestacional (SDG)</h2>
+      </div>
+      <div class="card-body">
+        <div class="sdg-grid" id="sdg-grid"></div>
+      </div>
+    </div>
+
+    <!-- Selector DVEU -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#FFF3E0;color:#E65100">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <h2>Días de Vida Extrauterina (DVEU)</h2>
+      </div>
+      <div class="card-body" style="padding-bottom:10px">
+        <div class="dveu-scroll">
+          <div class="dveu-chips" id="dveu-chips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultado"></div>
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- ══════ PESTAÑA IMPRIMIR ══════ -->
+  <div class="tab-pane" id="tab-imprimir">
+
+    <div class="print-header-card">
+      <h3>Tabla para impresión / PDF</h3>
+      <p>Genera una tabla completa (días 0–28) de la SDG seleccionada, lista para carta o PDF</p>
+    </div>
+
+    <div class="print-aviso" id="aviso-sdg">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Selecciona una edad gestacional en la pestaña <strong>Consulta</strong> para habilitar la impresión.</span>
+    </div>
+
+    <div id="print-ready" style="display:none">
+      <button class="btn-imprimir" onclick="imprimir()">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir / Guardar PDF
+      </button>
+
+      <div class="preview-label">Vista previa</div>
+      <div class="preview-wrap">
+        <div class="preview-page" id="preview-page"></div>
+      </div>
+    </div>
+
+    <div style="height:20px"></div>
+  </div>
+
+</div>
+
+<!-- ZONA DE IMPRESIÓN (oculta en pantalla) -->
+<div id="zona-impresion">
+  <div class="print-page" id="print-page"></div>
+</div>
+
+<script>
+/* ── BASE DE DATOS ────────────────────────────────────────── */
+const DB={
+  24:{"0":{TAS:[23,40,56],TAD:[15,24,32],TAM:[18,29,40]},"1":{TAS:[25,42,57],TAD:[16,25,33],TAM:[19,31,41]},"2-7":{TAS:[33,49,68],TAD:[14,29,46],TAM:[20,36,53]},"8-14":{TAS:[36,51,69],TAD:[15,30,47],TAM:[22,37,54]},"15-21":{TAS:[38,52,70],TAD:[17,31,48],TAM:[24,38,55]},"22-28":{TAS:[40,54,71],TAD:[18,32,49],TAM:[25,39,56]},"29-35":{TAS:[41,55,72],TAD:[19,33,50],TAM:[26,40,57]},"36-42":{TAS:[42,56,73],TAD:[20,34,51],TAM:[27,41,58]},"43-49":{TAS:[43,59,75],TAD:[21,35,52],TAM:[28,43,60]}},
+  25:{"0":{TAS:[25,42,57],TAD:[16,25,33],TAM:[19,31,41]},"1":{TAS:[26,43,58],TAD:[17,26,34],TAM:[20,32,42]},"2-7":{TAS:[36,51,69],TAD:[15,30,47],TAM:[22,37,54]},"8-14":{TAS:[38,52,70],TAD:[17,31,48],TAM:[24,38,55]},"15-21":{TAS:[40,54,71],TAD:[18,32,49],TAM:[25,39,56]},"22-28":{TAS:[41,55,72],TAD:[19,33,50],TAM:[26,40,57]},"29-35":{TAS:[42,56,73],TAD:[20,34,51],TAM:[27,41,58]},"36-42":{TAS:[43,59,75],TAD:[21,35,52],TAM:[28,43,60]},"43-49":{TAS:[46,61,78],TAD:[22,36,53],TAM:[30,44,61]}},
+  26:{"0":{TAS:[26,43,58],TAD:[17,26,34],TAM:[20,32,42]},"1":{TAS:[27,44,60],TAD:[18,27,35],TAM:[20,33,43]},"2-7":{TAS:[38,52,70],TAD:[17,31,48],TAM:[24,38,55]},"8-14":{TAS:[40,54,71],TAD:[18,32,49],TAM:[25,39,56]},"15-21":{TAS:[41,55,72],TAD:[19,33,50],TAM:[26,40,57]},"22-28":{TAS:[42,56,73],TAD:[20,34,51],TAM:[27,41,58]},"29-35":{TAS:[43,59,75],TAD:[21,35,52],TAM:[28,43,60]},"36-42":{TAS:[46,61,78],TAD:[22,36,53],TAM:[30,44,61]},"43-49":{TAS:[48,62,80],TAD:[23,37,54],TAM:[31,45,63]}},
+  27:{"0":{TAS:[27,44,60],TAD:[18,27,35],TAM:[21,33,43]},"1":{TAS:[29,45,61],TAD:[19,28,36],TAM:[22,34,44]},"2-7":{TAS:[40,54,71],TAD:[18,32,49],TAM:[25,39,56]},"8-14":{TAS:[41,55,72],TAD:[19,33,50],TAM:[26,40,57]},"15-21":{TAS:[42,56,73],TAD:[20,34,51],TAM:[27,41,58]},"22-28":{TAS:[43,59,75],TAD:[21,35,52],TAM:[28,43,60]},"29-35":{TAS:[46,61,78],TAD:[22,36,53],TAM:[30,44,61]},"36-42":{TAS:[48,62,80],TAD:[23,37,54],TAM:[31,45,63]},"43-49":{TAS:[50,63,81],TAD:[24,38,55],TAM:[33,46,64]}},
+  28:{"0":{TAS:[29,45,61],TAD:[19,28,36],TAM:[22,34,44]},"1":{TAS:[31,47,63],TAD:[20,29,37],TAM:[24,35,46]},"2-7":{TAS:[41,55,72],TAD:[19,33,50],TAM:[26,40,57]},"8-14":{TAS:[42,56,73],TAD:[20,34,51],TAM:[27,41,58]},"15-21":{TAS:[43,59,75],TAD:[21,35,52],TAM:[28,43,60]},"22-28":{TAS:[46,61,78],TAD:[22,36,53],TAM:[30,44,61]},"29-35":{TAS:[48,62,80],TAD:[23,37,54],TAM:[31,45,63]},"36-42":{TAS:[50,63,81],TAD:[24,38,55],TAM:[33,46,64]},"43-49":{TAS:[51,66,83],TAD:[25,39,56],TAM:[34,48,65]}},
+  29:{"0":{TAS:[31,47,63],TAD:[20,29,37],TAM:[24,35,46]},"1":{TAS:[33,48,64],TAD:[21,30,38],TAM:[25,36,47]},"2-7":{TAS:[42,56,73],TAD:[20,34,51],TAM:[27,41,58]},"8-14":{TAS:[43,59,75],TAD:[21,35,52],TAM:[28,43,60]},"15-21":{TAS:[46,61,78],TAD:[22,36,53],TAM:[30,44,61]},"22-28":{TAS:[48,62,80],TAD:[23,37,54],TAM:[31,45,63]},"29-35":{TAS:[50,63,81],TAD:[24,38,55],TAM:[33,46,64]},"36-42":{TAS:[51,66,83],TAD:[25,39,56],TAM:[34,48,65]},"43-49":{TAS:[52,69,84],TAD:[26,40,57],TAM:[35,50,66]}},
+  30:{"0":{TAS:[33,48,64],TAD:[21,30,38],TAM:[25,36,47]},"1":{TAS:[35,50,66],TAD:[22,31,39],TAM:[26,37,48]},"2-7":{TAS:[43,59,75],TAD:[21,35,52],TAM:[28,43,60]},"8-14":{TAS:[46,61,78],TAD:[22,36,53],TAM:[30,44,61]},"15-21":{TAS:[48,62,80],TAD:[23,37,54],TAM:[31,45,63]},"22-28":{TAS:[50,63,81],TAD:[24,38,55],TAM:[33,46,64]},"29-35":{TAS:[51,66,83],TAD:[25,39,56],TAM:[34,48,65]},"36-42":{TAS:[52,69,84],TAD:[26,40,57],TAM:[35,50,66]},"43-49":{TAS:[55,71,87],TAD:[27,41,58],TAM:[36,51,68]}},
+  31:{"0":{TAS:[35,50,66],TAD:[22,31,39],TAM:[26,37,48]},"1":{TAS:[36,51,68],TAD:[23,32,40],TAM:[27,38,49]},"2-7":{TAS:[46,61,78],TAD:[22,36,53],TAM:[30,44,61]},"8-14":{TAS:[48,62,80],TAD:[23,37,54],TAM:[31,45,63]},"15-21":{TAS:[50,63,81],TAD:[24,38,55],TAM:[33,46,64]},"22-28":{TAS:[51,66,83],TAD:[25,39,56],TAM:[34,48,65]},"29-35":{TAS:[52,69,84],TAD:[26,40,57],TAM:[35,50,66]},"36-42":{TAS:[55,71,87],TAD:[27,41,58],TAM:[36,51,68]},"43-49":{TAS:[57,72,89],TAD:[28,42,59],TAM:[38,52,69]}},
+  32:{"0":{TAS:[36,51,68],TAD:[23,32,40],TAM:[27,38,49]},"1":{TAS:[37,52,69],TAD:[24,33,41],TAM:[28,39,50]},"2-7":{TAS:[48,62,80],TAD:[23,37,54],TAM:[31,45,63]},"8-14":{TAS:[50,63,81],TAD:[24,38,55],TAM:[33,46,64]},"15-21":{TAS:[51,66,83],TAD:[25,39,56],TAM:[34,48,65]},"22-28":{TAS:[52,69,84],TAD:[26,40,57],TAM:[35,50,66]},"29-35":{TAS:[55,71,87],TAD:[27,41,58],TAM:[36,51,68]},"36-42":{TAS:[57,72,89],TAD:[28,42,59],TAM:[38,52,69]},"43-49":{TAS:[59,75,90],TAD:[29,43,60],TAM:[39,54,70]}},
+  33:{"0":{TAS:[37,52,69],TAD:[24,33,41],TAM:[28,39,50]},"1":{TAS:[38,53,70],TAD:[25,34,42],TAM:[29,40,51]},"2-7":{TAS:[50,63,81],TAD:[24,38,55],TAM:[33,46,64]},"8-14":{TAS:[51,66,83],TAD:[25,39,56],TAM:[34,48,65]},"15-21":{TAS:[52,69,84],TAD:[26,40,57],TAM:[35,50,66]},"22-28":{TAS:[55,71,87],TAD:[27,41,58],TAM:[36,51,68]},"29-35":{TAS:[57,72,89],TAD:[28,42,59],TAM:[38,52,69]},"36-42":{TAS:[59,75,90],TAD:[29,43,60],TAM:[39,54,70]},"43-49":{TAS:[60,78,91],TAD:[30,44,60],TAM:[40,55,70]}},
+  34:{"0":{TAS:[38,53,70],TAD:[25,34,42],TAM:[29,40,51]},"1":{TAS:[40,55,71],TAD:[26,35,43],TAM:[31,42,52]},"2-7":{TAS:[51,66,83],TAD:[25,39,56],TAM:[34,48,56]},"8-14":{TAS:[52,69,84],TAD:[26,40,57],TAM:[35,50,66]},"15-21":{TAS:[55,71,87],TAD:[27,41,58],TAM:[36,51,68]},"22-28":{TAS:[57,72,89],TAD:[28,42,59],TAM:[38,52,69]},"29-35":{TAS:[59,75,90],TAD:[29,43,60],TAM:[39,54,70]},"36-42":{TAS:[60,78,91],TAD:[30,44,60],TAM:[40,55,70]},"43-49":{TAS:[61,80,92],TAD:[30,45,61],TAM:[40,56,71]}},
+  35:{"0":{TAS:[40,55,71],TAD:[26,35,43],TAM:[31,42,52]},"1":{TAS:[41,57,73],TAD:[27,36,44],TAM:[32,43,54]},"2-7":{TAS:[52,69,84],TAD:[26,40,57],TAM:[35,50,66]},"8-14":{TAS:[55,71,87],TAD:[27,41,58],TAM:[36,51,68]},"15-21":{TAS:[57,72,89],TAD:[28,42,59],TAM:[38,52,69]},"22-28":{TAS:[59,75,90],TAD:[29,43,60],TAM:[39,54,70]},"29-35":{TAS:[60,78,91],TAD:[30,44,60],TAM:[40,55,70]},"36-42":{TAS:[61,80,92],TAD:[30,45,61],TAM:[40,56,71]},"43-49":{TAS:[62,81,93],TAD:[31,46,62],TAM:[41,58,72]}},
+  36:{"0":{TAS:[41,57,73],TAD:[27,36,44],TAM:[32,43,54]},"1":{TAS:[42,59,75],TAD:[28,37,45],TAM:[33,44,55]},"2-7":{TAS:[55,71,87],TAD:[27,41,58],TAM:[36,51,68]},"8-14":{TAS:[57,72,89],TAD:[28,42,59],TAM:[38,52,69]},"15-21":{TAS:[59,75,90],TAD:[29,34,60],TAM:[39,54,70]},"22-28":{TAS:[60,78,91],TAD:[30,44,60],TAM:[40,55,70]},"29-35":{TAS:[61,80,92],TAD:[30,45,61],TAM:[40,56,71]},"36-42":{TAS:[62,81,93],TAD:[31,46,62],TAM:[41,58,72]},"43-49":{TAS:[63,82,95],TAD:[32,47,63],TAM:[42,59,74]}},
+  37:{"0":{TAS:[42,59,75],TAD:[28,37,45],TAM:[33,44,55]},"1":{TAS:[44,60,76],TAD:[29,38,46],TAM:[34,45,56]},"2-7":{TAS:[57,72,89],TAD:[28,42,59],TAM:[38,52,69]},"8-14":{TAS:[59,75,90],TAD:[29,43,60],TAM:[39,54,70]},"15-21":{TAS:[60,78,91],TAD:[30,44,60],TAM:[40,55,70]},"22-28":{TAS:[61,80,92],TAD:[30,45,61],TAM:[40,56,71]},"29-35":{TAS:[62,81,93],TAD:[31,46,62],TAM:[41,58,72]},"36-42":{TAS:[63,82,95],TAD:[32,47,63],TAM:[42,59,74]},"43-49":{TAS:[65,83,97],TAD:[33,48,64],TAM:[44,60,75]}},
+  38:{"0":{TAS:[44,60,76],TAD:[29,38,46],TAM:[34,45,56]},"1":{TAS:[46,61,77],TAD:[30,39,47],TAM:[35,46,57]},"2-7":{TAS:[59,75,90],TAD:[29,43,60],TAM:[39,54,70]},"8-14":{TAS:[60,78,91],TAD:[30,44,60],TAM:[40,55,70]},"15-21":{TAS:[61,80,92],TAD:[30,45,61],TAM:[40,56,71]},"22-28":{TAS:[62,81,93],TAD:[31,46,62],TAM:[41,58,72]},"29-35":{TAS:[63,82,95],TAD:[32,47,63],TAM:[42,59,74]},"36-42":{TAS:[65,83,97],TAD:[33,48,64],TAM:[44,60,75]},"43-49":{TAS:[67,86,98],TAD:[34,49,65],TAM:[45,61,76]}},
+  39:{"0":{TAS:[46,61,77],TAD:[30,39,47],TAM:[35,46,57]},"1":{TAS:[47,62,79],TAD:[31,40,48],TAM:[36,47,58]},"2-7":{TAS:[60,78,91],TAD:[30,44,60],TAM:[40,55,70]},"8-14":{TAS:[61,80,92],TAD:[30,45,61],TAM:[40,56,71]},"15-21":{TAS:[62,81,93],TAD:[31,46,62],TAM:[41,58,72]},"22-28":{TAS:[63,82,95],TAD:[32,47,63],TAM:[42,59,74]},"29-35":{TAS:[65,83,97],TAD:[33,48,64],TAM:[44,60,75]},"36-42":{TAS:[67,86,98],TAD:[34,49,65],TAM:[45,61,76]},"43-49":{TAS:[69,88,100],TAD:[35,50,66],TAM:[46,63,77]}},
+  40:{"0":{TAS:[47,62,79],TAD:[31,40,48],TAM:[36,47,58]},"1":{TAS:[48,64,81],TAD:[32,41,49],TAM:[37,49,60]},"2-7":{TAS:[61,80,92],TAD:[30,45,61],TAM:[40,56,71]},"8-14":{TAS:[62,81,93],TAD:[30,46,62],TAM:[41,58,72]},"15-21":{TAS:[63,82,95],TAD:[31,46,62],TAM:[42,59,74]},"22-28":{TAS:[65,83,97],TAD:[33,47,63],TAM:[44,60,75]},"29-35":{TAS:[67,86,98],TAD:[34,48,64],TAM:[45,61,76]},"36-42":{TAS:[69,88,100],TAD:[35,50,66],TAM:[46,63,77]},"43-49":{TAS:[71,89,102],TAD:[36,51,66],TAM:[48,64,78]}},
+  41:{"0":{TAS:[48,64,81],TAD:[32,41,49],TAM:[37,49,60]},"1":{TAS:[50,65,82],TAD:[33,42,50],TAM:[39,50,61]},"2-7":{TAS:[62,81,93],TAD:[31,46,62],TAM:[41,58,72]},"8-14":{TAS:[63,82,95],TAD:[32,47,63],TAM:[42,59,74]},"15-21":{TAS:[65,83,97],TAD:[33,48,64],TAM:[44,60,75]},"22-28":{TAS:[67,86,98],TAD:[34,49,65],TAM:[45,61,76]},"29-35":{TAS:[69,88,100],TAD:[35,50,66],TAM:[46,63,77]},"36-42":{TAS:[71,89,102],TAD:[36,51,66],TAM:[48,64,78]}},
+  42:{"0":{TAS:[50,65,82],TAD:[33,42,50],TAM:[39,50,61]},"1":{TAS:[51,67,84],TAD:[34,43,51],TAM:[40,51,62]},"2-7":{TAS:[63,82,95],TAD:[32,47,63],TAM:[42,59,74]},"8-14":{TAS:[65,83,97],TAD:[33,48,64],TAM:[44,60,75]},"15-21":{TAS:[67,86,98],TAD:[34,49,65],TAM:[45,61,76]},"22-28":{TAS:[69,88,100],TAD:[35,50,66],TAM:[46,63,77]},"29-35":{TAS:[71,89,102],TAD:[36,51,66],TAM:[48,64,78]}}
+};
+
+/* Períodos 0–28 días para impresión */
+const DVEU_PRINT=[
+  {key:"0",    label:"Día 0"},
+  {key:"1",    label:"Día 1"},
+  {key:"2-7",  label:"Días 2–7"},
+  {key:"8-14", label:"Días 8–14"},
+  {key:"15-21",label:"Días 15–21"},
+  {key:"22-28",label:"Días 22–28"}
+];
+
+/* Todos los períodos para consulta */
+const DVEU=[
+  {key:"0",    label:"Día 0"},
+  {key:"1",    label:"Día 1"},
+  {key:"2-7",  label:"Días 2–7"},
+  {key:"8-14", label:"Días 8–14"},
+  {key:"15-21",label:"Días 15–21"},
+  {key:"22-28",label:"Días 22–28"},
+  {key:"29-35",label:"Días 29–35"},
+  {key:"36-42",label:"Días 36–42"},
+  {key:"43-49",label:"Días 43–49"}
+];
+
+let selSdg=null, selDveu=null;
+
+/* ── TABS ─────────────────────────────────────────────────── */
+function cambiarTab(id,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('activo'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('activo'));
+  document.getElementById('tab-'+id).classList.add('activo');
+  btn.classList.add('activo');
+  if(id==='imprimir') actualizarPrint();
+}
+
+/* ── SYNC PACIENTE ────────────────────────────────────────── */
+function syncPaciente(){}
+
+function getPaciente(){
+  const nombre=document.getElementById('nombre').value.trim()||'—';
+  const sexo=document.getElementById('sexo').value||'—';
+  const fdn=document.getElementById('fdn').value;
+  let fdnStr='—';
+  if(fdn){
+    const [y,m,d]=fdn.split('-');
+    fdnStr=d+'/'+m+'/'+y;
+  }
+  return {nombre,sexo,fdn:fdnStr};
+}
+
+/* ── SDG BUTTONS ──────────────────────────────────────────── */
+const sdgGrid=document.getElementById('sdg-grid');
+for(let w=24;w<=42;w++){
+  const btn=document.createElement('button');
+  btn.className='sdg-btn';btn.textContent=w;btn.dataset.sdg=w;
+  btn.onclick=()=>{
+    selSdg=w;
+    document.querySelectorAll('.sdg-btn').forEach(b=>b.classList.remove('activo'));
+    btn.classList.add('activo');
+    render();
+  };
+  sdgGrid.appendChild(btn);
+}
+
+/* ── DVEU CHIPS ───────────────────────────────────────────── */
+const dveuChips=document.getElementById('dveu-chips');
+const chipTodos=document.createElement('button');
+chipTodos.className='dveu-chip activo';chipTodos.textContent='Todos';
+chipTodos.onclick=()=>{
+  selDveu=null;
+  document.querySelectorAll('.dveu-chip').forEach(c=>c.classList.remove('activo'));
+  chipTodos.classList.add('activo');render();
+};
+dveuChips.appendChild(chipTodos);
+
+DVEU.forEach(d=>{
+  const chip=document.createElement('button');
+  chip.className='dveu-chip';chip.textContent=d.label;chip.dataset.key=d.key;
+  chip.onclick=()=>{
+    selDveu=d.key;
+    document.querySelectorAll('.dveu-chip').forEach(c=>c.classList.remove('activo'));
+    chip.classList.add('activo');render();
+  };
+  dveuChips.appendChild(chip);
+});
+
+/* ── RENDER CONSULTA ──────────────────────────────────────── */
+function render(){
+  const area=document.getElementById('resultado');
+  if(!selSdg){
+    area.innerHTML=`<div class="placeholder"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><p>Selecciona la edad gestacional<br>para ver los valores de TA</p></div>`;
+    return;
+  }
+  const datos=DB[selSdg];
+  const lista=selDveu?DVEU.filter(d=>d.key===selDveu):DVEU;
+  let html=`<div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:#E3F0FF;color:#1565C0">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <h2>Resultados &mdash; ${selSdg} SDG</h2>
+    </div>
+    <div class="card-body">
+      <div class="ta-info-bar">${selDveu?DVEU.find(d=>d.key===selDveu).label:'Todos los períodos'} &nbsp;&middot;&nbsp; ${selSdg} semanas de gestación</div>
+      <div class="ta-leyenda">
+        <div class="ley-item"><div class="ley-dot" style="background:#1565C0"></div>TAS sistólica</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#2E7D32"></div>TAD diastólica</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#E65100"></div>TAM media</div>
+      </div>
+      <div class="p-header"><span></span><span>P5</span><span>P50</span><span>P95</span></div>`;
+  lista.forEach(d=>{
+    const v=datos[d.key];if(!v)return;
+    const dest=selDveu===d.key?'destacado':'';
+    const badge=selDveu===d.key?`<span class="badge-sel">Seleccionado</span>`:'';
+    html+=`<div class="dveu-bloque ${dest}">
+      <div class="dveu-bloque-head"><strong>${d.label}</strong>${badge}</div>
+      <div class="ta-fila"><div class="ta-etiq sys">TAS</div><div class="ta-val p5">${v.TAS[0]}</div><div class="ta-val p50">${v.TAS[1]}</div><div class="ta-val p95">${v.TAS[2]}</div></div>
+      <div class="ta-fila"><div class="ta-etiq dia">TAD</div><div class="ta-val p5">${v.TAD[0]}</div><div class="ta-val p50">${v.TAD[1]}</div><div class="ta-val p95">${v.TAD[2]}</div></div>
+      <div class="ta-fila"><div class="ta-etiq map">TAM</div><div class="ta-val p5">${v.TAM[0]}</div><div class="ta-val p50">${v.TAM[1]}</div><div class="ta-val p95">${v.TAM[2]}</div></div>
+    </div>`;
+  });
+  html+=`</div></div>`;
+  area.innerHTML=html;
+}
+render();
+
+/* ── CONSTRUIR TABLA UNIFICADA (PRINT) ────────────────────── */
+function buildTablaHTML(esPreview){
+  if(!selSdg) return '';
+  const datos=DB[selSdg];
+  const pac=getPaciente();
+  const hoy=new Date();
+  const fecha=hoy.getDate()+'/'+(hoy.getMonth()+1)+'/'+hoy.getFullYear();
+
+  /* Dos secciones:
+     Sección A: Día 0, Día 1, Días 2–7
+     Sección B: Días 8–14, Días 15–21, Días 22–28  */
+  const SEC_A=[
+    {key:"0",   label:"Día 0"},
+    {key:"1",   label:"Día 1"},
+    {key:"2-7", label:"Días 2–7"}
+  ];
+  const SEC_B=[
+    {key:"8-14", label:"Días 8–14"},
+    {key:"15-21",label:"Días 15–21"},
+    {key:"22-28",label:"Días 22–28"}
+  ];
+
+  /* Paleta de fondos alternos por período (A=claro, B=ligeramente azulado) */
+  const bgCycle=['bg-a','bg-b','bg-a'];
+
+  /* Construir thead + tbody para una sección dada */
+  function buildSeccion(periodos){
+    /* fila 1 encabezado: etiqueta + nombre período (colspan 3) */
+    let thP='';
+    periodos.forEach((d,i)=>{
+      const sep=i<periodos.length-1?'grupo-sep':'';
+      thP+=`<th colspan="3" class="col-periodo ${sep}">${d.label}</th>`;
+    });
+    /* fila 2 encabezado: P5 P50 P95 por período */
+    let thSub='';
+    periodos.forEach((d,i)=>{
+      const sep=i<periodos.length-1?'grupo-sep':'';
+      thSub+=`<th class="col-p">P5</th><th class="col-p">P50</th><th class="col-p ${sep}">P95</th>`;
+    });
+
+    /* generador de fila de datos */
+    function fila(tipo,cls){
+      let celdas='';
+      periodos.forEach((d,i)=>{
+        const v=datos[d.key];
+        const bg=bgCycle[i%bgCycle.length];
+        const sep=i<periodos.length-1?'grupo-sep':'';
+        if(v){
+          celdas+=`<td class="val ${bg}">${v[tipo][0]}</td>`;
+          celdas+=`<td class="val ${bg} p50">${v[tipo][1]}</td>`;
+          celdas+=`<td class="val ${bg} ${sep}">${v[tipo][2]}</td>`;
+        } else {
+          celdas+=`<td class="${bg}">—</td><td class="${bg}">—</td><td class="${bg} ${sep}">—</td>`;
+        }
+      });
+      return `<tr class="${cls}"><td class="col-lbl">${tipo}</td>${celdas}</tr>`;
+    }
+
+    const ncols=1+periodos.length*3;
+    return `
+      <thead>
+        <tr>
+          <th class="col-lbl" rowspan="2">Par.</th>
+          ${thP}
+        </tr>
+        <tr>${thSub}</tr>
+      </thead>
+      <tbody>
+        ${fila('TAS','row-tas')}
+        ${fila('TAD','row-tad')}
+        <tr class="sep-bloque"><td colspan="${ncols}"></td></tr>
+        ${fila('TAM','row-tam')}
+      </tbody>`;
+  }
+
+  return `
+    <div class="pt-titulo">Tensión Arterial en Recién Nacidos</div>
+    <div class="pt-subtitulo">Valores normativos &nbsp;·&nbsp; ${selSdg} semanas de gestación &nbsp;·&nbsp; Días 0 a 28 de vida extrauterina</div>
+    <div class="pt-pac">
+      <div class="pt-pac-campo"><span>Paciente</span><strong>${pac.nombre}</strong></div>
+      <div class="pt-pac-campo"><span>Sexo</span><strong>${pac.sexo}</strong></div>
+      <div class="pt-pac-campo"><span>Fecha de nacimiento</span><strong>${pac.fdn}</strong></div>
+      <div class="pt-pac-campo"><span>SDG</span><strong>${selSdg} semanas</strong></div>
+    </div>
+    <div class="pt-sec-label">&#x25B6;&#xFE0E; Sección I &nbsp;&mdash;&nbsp; Días 0 a 7</div>
+    <table class="pt-tabla">${buildSeccion(SEC_A)}</table>
+    <div class="pt-sec-label" style="margin-top:10px">&#x25B6;&#xFE0E; Sección II &nbsp;&mdash;&nbsp; Días 8 a 28</div>
+    <table class="pt-tabla">${buildSeccion(SEC_B)}</table>
+    <div class="pt-leyenda">
+      <span><span class="dot" style="background:#1055A8"></span>TAS = Tensión Arterial Sistólica</span>
+      <span><span class="dot" style="background:#1E5524"></span>TAD = Tensión Arterial Diastólica</span>
+      <span><span class="dot" style="background:#A03A00"></span>TAM = Tensión Arterial Media &nbsp;&nbsp;|&nbsp;&nbsp; Percentiles: P5 · <strong>P50</strong> · P95</span>
+    </div>
+    <div class="pt-footer">Referencia: Valores normativos de TA en RN 24–42 SDG &nbsp;·&nbsp; Generado: ${fecha} &nbsp;·&nbsp; IMSS Bienestar · Hospital General de Ticoman · HGZ 68 IMSS &nbsp;·&nbsp; Desarrollador Dr. Miguel Ángel Morales Meza</div>`;
+}
+
+/* ── ACTUALIZAR PESTAÑA IMPRIMIR ──────────────────────────── */
+function actualizarPrint(){
+  const aviso=document.getElementById('aviso-sdg');
+  const ready=document.getElementById('print-ready');
+  if(!selSdg){
+    aviso.style.display='flex';ready.style.display='none';return;
+  }
+  aviso.style.display='none';ready.style.display='block';
+  document.getElementById('preview-page').innerHTML=buildTablaHTML(true);
+  /* también preparar zona de impresión real */
+  document.getElementById('print-page').innerHTML=buildTablaHTML(false);
+}
+
+/* ── IMPRIMIR ─────────────────────────────────────────────── */
+function imprimir(){
+  /* actualizar zona real antes de imprimir */
+  document.getElementById('print-page').innerHTML=buildTablaHTML(false);
+  window.print();
+}
+</script>
+</body>
+</html>
